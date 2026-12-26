@@ -152,41 +152,41 @@ struct VkResultData
 
 static unordered_map<VkResult, VkResultData, EnumHash<VkResult>> vkResultData
 {
-    { VK_SUCCESS,                     { "Operation successful",           Severity::INFO } },
+    { VK_SUCCESS,                     { "Operation successful",                  Severity::INFO } },
     //instead of closing - wait or retry operation
-    { VK_NOT_READY,                   { "Resource not ready",             Severity::WARNING } },
+    { VK_NOT_READY,                   { "Resource not ready",                    Severity::WARNING } },
     //instead of closing - wait or retry operation
-    { VK_TIMEOUT,                     { "Operation timed out",            Severity::WARNING } },
-    { VK_EVENT_SET,                   { "Event signaled",                 Severity::INFO } },
-    { VK_EVENT_RESET,                 { "Event reset",                    Severity::INFO } },
+    { VK_TIMEOUT,                     { "Operation timed out",                   Severity::WARNING } },
+    { VK_EVENT_SET,                   { "Event signaled",                        Severity::INFO } },
+    { VK_EVENT_RESET,                 { "Event reset",                           Severity::INFO } },
     //instead of closing - ignore or retry operation
-    { VK_INCOMPLETE,                  { "Operation incomplete",           Severity::WARNING } },
+    { VK_INCOMPLETE,                  { "Operation incomplete",                  Severity::WARNING } },
     //close reason - no recovery possible
-    { VK_ERROR_OUT_OF_HOST_MEMORY,    { "System memory exhausted",        Severity::FATAL } },
+    { VK_ERROR_OUT_OF_HOST_MEMORY,    { "System memory exhausted",               Severity::FATAL } },
     //close reason - no recovery possible
-    { VK_ERROR_OUT_OF_DEVICE_MEMORY,  { "Device memory (VRAM) exhausted", Severity::FATAL } },
+    { VK_ERROR_OUT_OF_DEVICE_MEMORY,  { "Device memory (VRAM) exhausted",        Severity::FATAL } },
     //close reason - driver crash or corrupted system files
-    { VK_ERROR_INITIALIZATION_FAILED, { "Initialization failed",          Severity::FATAL } },
+    { VK_ERROR_INITIALIZATION_FAILED, { "Initialization failed",                 Severity::FATAL } },
     //close reason - hardware connection is severed or unstable, cannot render anymore
-    { VK_ERROR_DEVICE_LOST,           { "Device lost",                    Severity::FATAL } },
+    { VK_ERROR_DEVICE_LOST,           { "Device lost",                           Severity::FATAL } },
     //instead of closing - retry mapping or switch to a different memory type
-    { VK_ERROR_MEMORY_MAP_FAILED,     { "Memory mapping failed",          Severity::WARNING } },
+    { VK_ERROR_MEMORY_MAP_FAILED,     { "Memory mapping failed",                 Severity::WARNING } },
     //close reason - critical logic error
-    { VK_ERROR_LAYER_NOT_PRESENT,     { "Required layer missing",         Severity::FATAL } },
+    { VK_ERROR_LAYER_NOT_PRESENT,     { "Required layer missing",                Severity::FATAL } },
     //close reason - critical logic error
-    { VK_ERROR_EXTENSION_NOT_PRESENT, { "Required extension missing",     Severity::FATAL } },
+    { VK_ERROR_EXTENSION_NOT_PRESENT, { "Required extension missing",            Severity::FATAL } },
     //close reason - critical logic error
-    { VK_ERROR_FEATURE_NOT_PRESENT,   { "Required feature unsupported",   Severity::FATAL } },
+    { VK_ERROR_FEATURE_NOT_PRESENT,   { "Required feature unsupported",          Severity::FATAL } },
     //close reason - critical logic error
-    { VK_ERROR_INCOMPATIBLE_DRIVER,   { "Incompatible driver version",    Severity::FATAL } },
+    { VK_ERROR_INCOMPATIBLE_DRIVER,   { "Missing or incompatible Vulkan driver", Severity::FATAL } },
     //instead of closing - prevent creating new objects
-    { VK_ERROR_TOO_MANY_OBJECTS,      { "Too many resources created",     Severity::WARNING } },
+    { VK_ERROR_TOO_MANY_OBJECTS,      { "Too many resources created",            Severity::WARNING } },
     //instead of closing - try an alternative or fallback format
-    { VK_ERROR_FORMAT_NOT_SUPPORTED,  { "Texture/format not supported",   Severity::WARNING } },
+    { VK_ERROR_FORMAT_NOT_SUPPORTED,  { "Texture/format not supported",          Severity::WARNING } },
     //instead of closing - try to shrink the pool, migrate memory or reallocate
-    { VK_ERROR_FRAGMENTED_POOL,       { "Fragmented memory pool",         Severity::WARNING } },
+    { VK_ERROR_FRAGMENTED_POOL,       { "Fragmented memory pool",                Severity::WARNING } },
     //close reason - unknown and potentially fatal internal Vulkan error
-    { VK_ERROR_UNKNOWN,               { "Unknown error",                  Severity::FATAL } },
+    { VK_ERROR_UNKNOWN,               { "Unknown error",                         Severity::FATAL } },
     
     //close reason - the validation layers found a bug, can lead to corrupted graphics and crashes
     { VK_ERROR_VALIDATION_FAILED,                            { "Validation failed (layer error)",                        Severity::FATAL } },
