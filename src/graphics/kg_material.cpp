@@ -824,7 +824,7 @@ namespace KalaGraphics::Graphics
             nullptr);
     }
 
-    void Material::Destroy()
+    void Material::Destroy(bool keepTextures)
     {
         Shader* s{};
         string err = Shader::GetRegistry().GetContent(shaderID, s);
@@ -908,7 +908,7 @@ namespace KalaGraphics::Graphics
                     }
                     t->Destroy();
                 }
-                else mesh->Destroy();
+                else mesh->Destroy(true); //keepMaterial must be true otherwise we get a stack overflow
             }
             //update mesh material to root material because it still exists
             else
@@ -917,7 +917,7 @@ namespace KalaGraphics::Graphics
                 rootMat->meshIDs.push_back(meshID);
             }
         }
-
+            
         vector<u32*> textureIDs
         {
             //rect
@@ -940,25 +940,31 @@ namespace KalaGraphics::Graphics
 
         for (size_t i = 0; i < textureIDs.size(); i++)
         {
-            u32* tex = textureIDs[i];
-
-            Texture* oldTex{};
-            err = Texture::GetRegistry().GetContent(*tex, oldTex);
+            u32* textureID = textureIDs[i];
+            
+            Texture* tex{};
+            string err = Texture::GetRegistry().GetContent(*textureID, tex);
             if (!err.empty())
             {
                 KalaGraphicsCore::ForceClose(
                     "KalaGraphics material error",
-                    "Failed to destroy material '" 
-                    + to_string(ID) + "' because its old texture was invalid! Reason: " + err);
+                    "Failed to destroy texture for material '" + to_string(ID) 
+                    + "' because it was invalid! Reason: " + err);
             }
-
-            for (auto it = oldTex->materialIDs.begin(); it != oldTex->materialIDs.end(); ++it)
+            
+            for (auto it = tex->materialIDs.begin(); it != tex->materialIDs.end(); ++it)
             {
                 if (it->first == ID)
                 {
-                    oldTex->materialIDs.erase(it);
+                    tex->materialIDs.erase(it);
                     break;
                 }
+            }
+            
+            if (!keepTextures
+            	&& tex->materialIDs.empty())
+            {
+            	tex->Destroy();
             }
         }
 

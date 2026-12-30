@@ -21,7 +21,6 @@
 #include "graphics/kg_material.hpp"
 #include "widgets/kg_text.hpp"
 
-using KalaHeaders::KalaCore::EnumHash;
 using KalaHeaders::KalaCore::EnumToString;
 
 using KalaHeaders::KalaLog::Log;
@@ -90,7 +89,7 @@ static constexpr string_view vp_5120_2160 = "5120x2160";
 static constexpr string_view vp_3840_1080 = "3840x1080";
 static constexpr string_view vp_5120_1440 = "5120x1440";
 
-static unordered_map<ViewportStaticSize, string_view, EnumHash<ViewportStaticSize>> vpNames =
+static unordered_map<ViewportStaticSize, string_view> vpNames =
 {
     { ViewportStaticSize::SIZE_640_480,   vp_640_480 },
     { ViewportStaticSize::SIZE_800_600,   vp_800_600 },
@@ -116,7 +115,7 @@ static unordered_map<ViewportStaticSize, string_view, EnumHash<ViewportStaticSiz
     { ViewportStaticSize::SIZE_5120_1440, vp_5120_1440 }
 };
 
-static unordered_map<ViewportStaticSize, vec2, EnumHash<ViewportStaticSize>> vpSizes =
+static unordered_map<ViewportStaticSize, vec2> vpSizes =
 {
     { ViewportStaticSize::SIZE_640_480,   vec2(640, 480) },
     { ViewportStaticSize::SIZE_800_600,   vec2(800, 600) },

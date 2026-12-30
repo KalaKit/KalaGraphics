@@ -63,7 +63,6 @@ KG_VK_MEM_ALLOC_IGNORE_POP
 #include "import/kg_import_font.hpp"
 
 using KalaHeaders::KalaCore::ToVar;
-using KalaHeaders::KalaCore::EnumHash;
 using KalaHeaders::KalaCore::ContainsValue;
 
 using KalaHeaders::KalaLog::Log;
@@ -150,7 +149,7 @@ struct VkResultData
     Severity severity{};
 };
 
-static unordered_map<VkResult, VkResultData, EnumHash<VkResult>> vkResultData
+static unordered_map<VkResult, VkResultData> vkResultData
 {
     { VK_SUCCESS,                     { "Operation successful",                  Severity::INFO } },
     //instead of closing - wait or retry operation

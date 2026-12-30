@@ -2698,7 +2698,7 @@ namespace KalaGraphics::Graphics
         }
     }
 
-    void Mesh::Destroy()
+    void Mesh::Destroy(bool keepMaterial)
     {
         if (textWidgetID != 0)
         {
@@ -2751,6 +2751,12 @@ namespace KalaGraphics::Graphics
         erase(
             mat->meshIDs,
             ID);
+
+        if (!keepMaterial
+            && mat->meshIDs.size() == 1)
+        {
+            mat->Destroy();
+        }
 
         HitTest* hitTest{};
         err = HitTest::GetRegistry().GetContent(hitTestID, hitTest);
