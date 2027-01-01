@@ -1092,7 +1092,7 @@ R"(
 		//
 
 		string jsonData{};
-		string _ = GetJsonDataFromNodeData(
+		(void)GetJsonDataFromNodeData(
 			vector<ExportNodeData>(nodeData),
 			jsonData);
 

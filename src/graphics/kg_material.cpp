@@ -874,7 +874,7 @@ namespace KalaGraphics::Graphics
         if (rootMatID != ID)
         {
             //discard the error, we dont care about not found value response
-            string _ = registry.GetContent(rootMatID, rootMat);
+            (void)registry.GetContent(rootMatID, rootMat);
         }
 
         vector<u32> meshIDsCopy = meshIDs;

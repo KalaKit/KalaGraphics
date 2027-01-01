@@ -2770,17 +2770,16 @@ namespace KalaGraphics::Graphics
 				"KG_CONTEXT",
 				LogType::LOG_INFO);
                
-            string _{};
-            _ = Shader::GetRegistry().DestroyAllContent();
-            _ = Texture::GetRegistry().DestroyAllContent();
-            _ = Camera::GetRegistry().DestroyAllContent();
-            _ = Mesh::GetRegistry().DestroyAllContent();
-            _ = Material::GetRegistry().DestroyAllContent();
+            (void)Shader::GetRegistry().DestroyAllContent();
+            (void)Texture::GetRegistry().DestroyAllContent();
+            (void)Camera::GetRegistry().DestroyAllContent();
+            (void)Mesh::GetRegistry().DestroyAllContent();
+            (void)Material::GetRegistry().DestroyAllContent();
 
-            _ = ImportShader::GetRegistry().DestroyAllContent();
-            _ = ImportTexture::GetRegistry().DestroyAllContent();
-            _ = ImportMesh::GetRegistry().DestroyAllContent();
-            _ = ImportFont::GetRegistry().DestroyAllContent();
+            (void)ImportShader::GetRegistry().DestroyAllContent();
+            (void)ImportTexture::GetRegistry().DestroyAllContent();
+            (void)ImportMesh::GetRegistry().DestroyAllContent();
+            (void)ImportFont::GetRegistry().DestroyAllContent();
 
             if (descriptorPool != VK_NULL_HANDLE)
             {
