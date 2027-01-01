@@ -37,9 +37,9 @@ static function<void(string, string, const source_location&)> externalHandler{};
 
 namespace KalaGraphics::Core
 {
-    static u32 globalID{};
+	static u32 globalID{};
 
-    u32 KalaGraphicsCore::GetGlobalID() { return globalID; }
+	u32 KalaGraphicsCore::GetGlobalID() { return globalID; }
 	void KalaGraphicsCore::SetGlobalID(u32 newID) { globalID = newID; }
 
 	path KalaGraphicsCore::GetExePath()
@@ -98,7 +98,7 @@ namespace KalaGraphics::Core
 		externalHandler = std::move(newExternalHandler);
 	}
 
-    void KalaGraphicsCore::ForceClose(
+	void KalaGraphicsCore::ForceClose(
 		string_view title,
 		string_view reason,
 		const source_location& location)
@@ -112,12 +112,12 @@ namespace KalaGraphics::Core
 				"\n================\n",
 				true);
 
-            string reasonStr = string(reason);
-            reasonStr 
-                += "\n\nfile: " + string(location.file_name())
-                + "\nfunction: " + string(location.function_name())
-                + "\nline: " + to_string(location.line())
-                + "\ncolumn: " + to_string(location.column());
+			string reasonStr = string(reason);
+			reasonStr 
+				+= "\n\nfile: " + string(location.file_name())
+				+ "\nfunction: " + string(location.function_name())
+				+ "\nline: " + to_string(location.line())
+				+ "\ncolumn: " + to_string(location.column());
 
 			Log::Print(
 				reasonStr,
@@ -135,6 +135,6 @@ namespace KalaGraphics::Core
 #endif
 		}
 
-        _Exit(1);
+		_Exit(1);
 	}
 }

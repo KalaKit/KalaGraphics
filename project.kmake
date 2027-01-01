@@ -17,12 +17,12 @@ standard: "c++20"
 binarytype: "static"
 sources: "src"
 headers:
-    "include",
-    "external/kalaheaders/include",
-    "external/spirv-reflect/include",
-    "external/harfbuzz/include",
-    "external/cgltf/include",
-    "external/lodepng/include"
+	"include",
+	"external/kalaheaders/include",
+	"external/spirv-reflect/include",
+	"external/harfbuzz/include",
+	"external/cgltf/include",
+	"external/lodepng/include"
 defines: "LIB_STATIC"
 warninglevel: "normal"
 customflags: "export-compile-commands"

@@ -18,53 +18,53 @@ using std::to_string;
 
 namespace KalaGraphics::Widgets
 {
-    static KalaGraphicsRegistry<ClipArea> registry{};
+	static KalaGraphicsRegistry<ClipArea> registry{};
 
-    KalaGraphicsRegistry<ClipArea>& ClipArea::GetRegistry() { return registry; }
+	KalaGraphicsRegistry<ClipArea>& ClipArea::GetRegistry() { return registry; }
 
-    ClipArea* ClipArea::Initialize()
-    {
+	ClipArea* ClipArea::Initialize()
+	{
 
-        u32 newID = KalaGraphicsCore::GetGlobalID() + 1;
-        KalaGraphicsCore::SetGlobalID(newID);
+		u32 newID = KalaGraphicsCore::GetGlobalID() + 1;
+		KalaGraphicsCore::SetGlobalID(newID);
 
-        ClipArea* textPtr{};
-        string err = registry.AddContent(newID, textPtr);
-        if (!err.empty())
-        {
+		ClipArea* textPtr{};
+		string err = registry.AddContent(newID, textPtr);
+		if (!err.empty())
+		{
 			KalaGraphicsCore::ForceClose(
 				"KalaGraphics clip area error",
 				"Failed to initialize clip area! Reason: " + err);
-        }
+		}
 
-        textPtr->ID = newID;
+		textPtr->ID = newID;
 
-        Log::Print(
+		Log::Print(
 			"Created new clip area '" + to_string(newID) + "'!",
 			"KG_WIDGET_CLIP_AREA",
 			LogType::LOG_SUCCESS);
 
-        return textPtr;
-    }
+		return textPtr;
+	}
 
-    u32 ClipArea::GetID() const { return ID; }
+	u32 ClipArea::GetID() const { return ID; }
 
-    void ClipArea::Destroy()
-    {
-        string err = registry.DestroyContent(ID);
-        if (!err.empty())
-        {
-            KalaGraphicsCore::ForceClose(
-                "KalaGraphics clip area error",
-                "Failed to destroy clip area! Reason: " + err);
-        }
-    }
+	void ClipArea::Destroy()
+	{
+		string err = registry.DestroyContent(ID);
+		if (!err.empty())
+		{
+			KalaGraphicsCore::ForceClose(
+				"KalaGraphics clip area error",
+				"Failed to destroy clip area! Reason: " + err);
+		}
+	}
 
-    ClipArea::~ClipArea()
-    {
-        Log::Print(
-            "Destroying clip area '" + to_string(ID) + "'.",
-            "KG_WIDGET_CLIP_AREA",
-            LogType::LOG_INFO);
-    }
+	ClipArea::~ClipArea()
+	{
+		Log::Print(
+			"Destroying clip area '" + to_string(ID) + "'.",
+			"KG_WIDGET_CLIP_AREA",
+			LogType::LOG_INFO);
+	}
 }

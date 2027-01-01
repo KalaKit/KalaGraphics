@@ -49,321 +49,321 @@ using std::to_string;
 using std::vector;
 
 static string GetNodeData(
-    const vector<u32>& meshIDs,
-    vector<ExportNodeData>& outData);
+	const vector<u32>& meshIDs,
+	vector<ExportNodeData>& outData);
 
 namespace KalaGraphics::Core
 {
-    void Export::ExportTexture(
-        u32 textureID,
-        const path& exportPath,
-        bool useCompression,
-        bool overwrite)
-    {
-        Texture* texture{};
-        string err = Texture::GetRegistry().GetContent(textureID, texture);
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to export texture '" + to_string(textureID) 
-                + "' to '" + exportPath.string() + "'! Reason: " + err,
-                "KG_EXPORT",
-                LogType::LOG_ERROR,
-                2);
+	void Export::ExportTexture(
+		u32 textureID,
+		const path& exportPath,
+		bool useCompression,
+		bool overwrite)
+	{
+		Texture* texture{};
+		string err = Texture::GetRegistry().GetContent(textureID, texture);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to export texture '" + to_string(textureID) 
+				+ "' to '" + exportPath.string() + "'! Reason: " + err,
+				"KG_EXPORT",
+				LogType::LOG_ERROR,
+				2);
 
-            return;
-        }
+			return;
+		}
 
-        ExportPNGTextureData exportTextureData
-        {
-            .pixelData = texture->GetPixelData(),
-            .size = { texture->GetSize().x, texture->GetSize().y },
-            .format = scast<KalaHeaders::KalaExportPNG::TexturePixelFormat>(
-                scast<u32>(texture->GetPixelFormat())),
-            .useCompression = useCompression
-        };
+		ExportPNGTextureData exportTextureData
+		{
+			.pixelData = texture->GetPixelData(),
+			.size = { texture->GetSize().x, texture->GetSize().y },
+			.format = scast<KalaHeaders::KalaExportPNG::TexturePixelFormat>(
+				scast<u32>(texture->GetPixelFormat())),
+			.useCompression = useCompression
+		};
 
-        err = ExportPNG(
-            std::move(exportTextureData),
-            exportPath,
-            overwrite);
+		err = ExportPNG(
+			std::move(exportTextureData),
+			exportPath,
+			overwrite);
 
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to export texture '" + to_string(textureID) 
-                + "' to '" + exportPath.string() + "'! Reason: " + err,
-                "KG_EXPORT",
-                LogType::LOG_ERROR,
-                2);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to export texture '" + to_string(textureID) 
+				+ "' to '" + exportPath.string() + "'! Reason: " + err,
+				"KG_EXPORT",
+				LogType::LOG_ERROR,
+				2);
 
-            return;
-        }
+			return;
+		}
 
-        Log::Print(
-            "Finished exporting texture '" + to_string(textureID) + "' to '" + exportPath.string() + "'!",
-            "KG_EXPORT",
-            LogType::LOG_SUCCESS);
-    }
+		Log::Print(
+			"Finished exporting texture '" + to_string(textureID) + "' to '" + exportPath.string() + "'!",
+			"KG_EXPORT",
+			LogType::LOG_SUCCESS);
+	}
 
-    void Export::ExportMeshes(
-        const vector<u32>& meshIDs,
-        const path& exportPath,
-        bool overwrite)
-    {
-        vector<ExportNodeData> exportNodeData{};
+	void Export::ExportMeshes(
+		const vector<u32>& meshIDs,
+		const path& exportPath,
+		bool overwrite)
+	{
+		vector<ExportNodeData> exportNodeData{};
 
-        string err = GetNodeData(
-            meshIDs,
-            exportNodeData);
+		string err = GetNodeData(
+			meshIDs,
+			exportNodeData);
 
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to export meshes to '" + exportPath.string() + "'! Reason: " + err,
-                "KG_EXPORT",
-                LogType::LOG_ERROR,
-                2);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to export meshes to '" + exportPath.string() + "'! Reason: " + err,
+				"KG_EXPORT",
+				LogType::LOG_ERROR,
+				2);
 
-            return;
-        }
+			return;
+		}
 
-        err = KalaHeaders::KalaExportGLB::ExportMeshes(
-            std::move(exportNodeData),
-            exportPath,
-            overwrite);
+		err = KalaHeaders::KalaExportGLB::ExportMeshes(
+			std::move(exportNodeData),
+			exportPath,
+			overwrite);
 
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to export meshes to '" + exportPath.string() + "'! Reason: " + err,
-                "KG_EXPORT",
-                LogType::LOG_ERROR,
-                2);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to export meshes to '" + exportPath.string() + "'! Reason: " + err,
+				"KG_EXPORT",
+				LogType::LOG_ERROR,
+				2);
 
-            return;
-        }
+			return;
+		}
 
-        Log::Print(
-            "Finished exporting meshes to '" + exportPath.string() + "'!",
-            "KG_EXPORT",
-            LogType::LOG_SUCCESS);
-    }
+		Log::Print(
+			"Finished exporting meshes to '" + exportPath.string() + "'!",
+			"KG_EXPORT",
+			LogType::LOG_SUCCESS);
+	}
 
-    string Export::GetMeshJsonData(const vector<u32> &meshIDs)
-    {
-        vector<ExportNodeData> exportNodeData{};
+	string Export::GetMeshJsonData(const vector<u32> &meshIDs)
+	{
+		vector<ExportNodeData> exportNodeData{};
 
-        string err = GetNodeData(
-            meshIDs,
-            exportNodeData);
+		string err = GetNodeData(
+			meshIDs,
+			exportNodeData);
 
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to get json data from meshes! Reason: " + err,
-                "KG_EXPORT",
-                LogType::LOG_ERROR,
-                2);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to get json data from meshes! Reason: " + err,
+				"KG_EXPORT",
+				LogType::LOG_ERROR,
+				2);
 
-            return "";
-        }
+			return "";
+		}
 
-        string result{};
-        err = GetJsonDataFromNodeData(
-            std::move(exportNodeData),
-            result,
-            true);
+		string result{};
+		err = GetJsonDataFromNodeData(
+			std::move(exportNodeData),
+			result,
+			true);
 
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to get json data from meshes! Reason: " + err,
-                "KG_EXPORT",
-                LogType::LOG_ERROR,
-                2);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to get json data from meshes! Reason: " + err,
+				"KG_EXPORT",
+				LogType::LOG_ERROR,
+				2);
 
-            return "";
-        }
+			return "";
+		}
 
-        return result;
-    }
+		return result;
+	}
 }
 
 string GetNodeData(
-    const vector<u32>& meshIDs,
-    vector<ExportNodeData>& outData)
+	const vector<u32>& meshIDs,
+	vector<ExportNodeData>& outData)
 {
-    vector<ExportNodeData> exportNodeData{};
+	vector<ExportNodeData> exportNodeData{};
 
-    for (u32 mID : meshIDs)
-    {
-        Mesh* m{};
-        string err = Mesh::GetRegistry().GetContent(mID, m);
-        if (!err.empty())
-        {
-            return "Mesh '" + to_string(mID) + "' was invalid! Reason: " + err;
-        }
+	for (u32 mID : meshIDs)
+	{
+		Mesh* m{};
+		string err = Mesh::GetRegistry().GetContent(mID, m);
+		if (!err.empty())
+		{
+			return "Mesh '" + to_string(mID) + "' was invalid! Reason: " + err;
+		}
 
-        Material* mat{};
-        err = Material::GetRegistry().GetContent(m->GetMaterialID(), mat);
-        if (!err.empty())
-        {
-            KalaGraphicsCore::ForceClose(
-                "KalaGraphics export error",
-                "Failed to export mesh '" + to_string(mID) 
-                + "' because its material was invalid! Reason: " + err);
-        }
+		Material* mat{};
+		err = Material::GetRegistry().GetContent(m->GetMaterialID(), mat);
+		if (!err.empty())
+		{
+			KalaGraphicsCore::ForceClose(
+				"KalaGraphics export error",
+				"Failed to export mesh '" + to_string(mID) 
+				+ "' because its material was invalid! Reason: " + err);
+		}
 
-        if (m->Is2D()) return "Mesh '" + to_string(mID) + "' was 2D!";
+		if (m->Is2D()) return "Mesh '" + to_string(mID) + "' was 2D!";
 
-        //temporarily flip face direction before exporting
-        m->FlipFaceDirection();
+		//temporarily flip face direction before exporting
+		m->FlipFaceDirection();
 
-        Transform transform{};
+		Transform transform{};
 
-        Transform3D& transform3D = scast<Transform3D&>(m->GetTransform());
-        const vec3 pos = transform3D.getpos(PosTarget::WORLD);
-        const quat rot = transform3D.getrotquat(RotTarget::WORLD);
-        const vec3 size = transform3D.getsize(SizeTarget::WORLD);
+		Transform3D& transform3D = scast<Transform3D&>(m->GetTransform());
+		const vec3 pos = transform3D.getpos(PosTarget::WORLD);
+		const quat rot = transform3D.getrotquat(RotTarget::WORLD);
+		const vec3 size = transform3D.getsize(SizeTarget::WORLD);
 
-        transform.position[0] = pos.x;
-        transform.position[1] = pos.y;
-        transform.position[2] = pos.z;
+		transform.position[0] = pos.x;
+		transform.position[1] = pos.y;
+		transform.position[2] = pos.z;
 
-        //glb expects XYZW, math_utils quat is WXYZ
+		//glb expects XYZW, math_utils quat is WXYZ
 
-        transform.rotation[0] = rot.x;
-        transform.rotation[1] = rot.y;
-        transform.rotation[2] = rot.z;
-        transform.rotation[3] = rot.w;
+		transform.rotation[0] = rot.x;
+		transform.rotation[1] = rot.y;
+		transform.rotation[2] = rot.z;
+		transform.rotation[3] = rot.w;
 
-        transform.size[0] = size.x;
-        transform.size[1] = size.y;
-        transform.size[2] = size.z;
+		transform.size[0] = size.x;
+		transform.size[1] = size.y;
+		transform.size[2] = size.z;
 
-        const vector<Vertex>& meshVertices = m->GetVertices();
-        const vector<u32>& meshIndices = m->GetIndices();
+		const vector<Vertex>& meshVertices = m->GetVertices();
+		const vector<u32>& meshIndices = m->GetIndices();
 
-        ExportMeshData meshData{};
-        meshData.vertices.resize(meshVertices.size());
-        meshData.indices.resize(meshIndices.size());
+		ExportMeshData meshData{};
+		meshData.vertices.resize(meshVertices.size());
+		meshData.indices.resize(meshIndices.size());
 
-        for (size_t i = 0; i < meshVertices.size(); i++)
-        {
-            const auto& vert = meshVertices[i];
+		for (size_t i = 0; i < meshVertices.size(); i++)
+		{
+			const auto& vert = meshVertices[i];
 
-            meshData.vertices[i].pos[0] = vert.pos.x;
-            meshData.vertices[i].pos[1] = vert.pos.y;
-            meshData.vertices[i].pos[2] = vert.pos.z;
+			meshData.vertices[i].pos[0] = vert.pos.x;
+			meshData.vertices[i].pos[1] = vert.pos.y;
+			meshData.vertices[i].pos[2] = vert.pos.z;
 
-            meshData.vertices[i].normal[0] = vert.normal.x;
-            meshData.vertices[i].normal[1] = vert.normal.y;
-            meshData.vertices[i].normal[2] = vert.normal.z;
+			meshData.vertices[i].normal[0] = vert.normal.x;
+			meshData.vertices[i].normal[1] = vert.normal.y;
+			meshData.vertices[i].normal[2] = vert.normal.z;
 
-            meshData.vertices[i].uv[0] = vert.uv.x;
-            meshData.vertices[i].uv[1] = vert.uv.y;
+			meshData.vertices[i].uv[0] = vert.uv.x;
+			meshData.vertices[i].uv[1] = vert.uv.y;
 
-            meshData.vertices[i].color[0] = vert.color.x;
-            meshData.vertices[i].color[1] = vert.color.y;
-            meshData.vertices[i].color[2] = vert.color.z;
-            meshData.vertices[i].color[3] = vert.color.w;
-        }
+			meshData.vertices[i].color[0] = vert.color.x;
+			meshData.vertices[i].color[1] = vert.color.y;
+			meshData.vertices[i].color[2] = vert.color.z;
+			meshData.vertices[i].color[3] = vert.color.w;
+		}
 
-        for (size_t i = 0; i < meshIndices.size(); i++)
-        {
-            const auto& ind = meshIndices[i];
+		for (size_t i = 0; i < meshIndices.size(); i++)
+		{
+			const auto& ind = meshIndices[i];
 
-            meshData.indices[i] = ind;
-        }
+			meshData.indices[i] = ind;
+		}
 
-        //revert back to original face direction
-        m->FlipFaceDirection();
+		//revert back to original face direction
+		m->FlipFaceDirection();
 
-        ExportMaterialData matData{};
-        const vec4& meshColor = mat->GetBaseColor();
-        matData.baseColor[0] = meshColor.x;
-        matData.baseColor[1] = meshColor.y;
-        matData.baseColor[2] = meshColor.z;
-        matData.baseColor[3] = meshColor.w;
+		ExportMaterialData matData{};
+		const vec4& meshColor = mat->GetBaseColor();
+		matData.baseColor[0] = meshColor.x;
+		matData.baseColor[1] = meshColor.y;
+		matData.baseColor[2] = meshColor.z;
+		matData.baseColor[3] = meshColor.w;
 
-        auto alphaType = mat->GetAlphaMode();
-        switch (alphaType)
-        {
-        default:
-        case AlphaMode::TYPE_OPAQUE:
-            matData.alphaMode = KalaHeaders::KalaExportGLB::AlphaMode::TYPE_OPAQUE;
-            break;
-        case AlphaMode::TYPE_BLEND:
-            matData.alphaMode = KalaHeaders::KalaExportGLB::AlphaMode::TYPE_BLEND;
-            break;
-        case AlphaMode::TYPE_MASK:
-            matData.alphaMode = KalaHeaders::KalaExportGLB::AlphaMode::TYPE_MASK;
-            break;
-        }
+		auto alphaType = mat->GetAlphaMode();
+		switch (alphaType)
+		{
+		default:
+		case AlphaMode::TYPE_OPAQUE:
+			matData.alphaMode = KalaHeaders::KalaExportGLB::AlphaMode::TYPE_OPAQUE;
+			break;
+		case AlphaMode::TYPE_BLEND:
+			matData.alphaMode = KalaHeaders::KalaExportGLB::AlphaMode::TYPE_BLEND;
+			break;
+		case AlphaMode::TYPE_MASK:
+			matData.alphaMode = KalaHeaders::KalaExportGLB::AlphaMode::TYPE_MASK;
+			break;
+		}
 
-        matData.alphaCutoff = mat->GetAlphaCutoff();
+		matData.alphaCutoff = mat->GetAlphaCutoff();
 
-        Texture* t{};
-        err = Texture::GetRegistry().GetContent(mat->GetBaseColorTextureID(), t);
-        if (!err.empty())
-        {
-            return "Texture '" + to_string(mat->GetBaseColorTextureID()) + "' was invalid! Reason: " + err;
-        }
-        err = KalaHeaders::KalaExportPNG::GetPNGData(
-            {
-                .pixelData = t->GetPixelData(),
-                .size = { t->GetSize().x, t->GetSize().y },
-                .format = scast<KalaHeaders::KalaExportPNG::TexturePixelFormat>(scast<u32>(t->GetPixelFormat()))
-            },
-            matData.textureData.pngImageData);
+		Texture* t{};
+		err = Texture::GetRegistry().GetContent(mat->GetBaseColorTextureID(), t);
+		if (!err.empty())
+		{
+			return "Texture '" + to_string(mat->GetBaseColorTextureID()) + "' was invalid! Reason: " + err;
+		}
+		err = KalaHeaders::KalaExportPNG::GetPNGData(
+			{
+				.pixelData = t->GetPixelData(),
+				.size = { t->GetSize().x, t->GetSize().y },
+				.format = scast<KalaHeaders::KalaExportPNG::TexturePixelFormat>(scast<u32>(t->GetPixelFormat()))
+			},
+			matData.textureData.pngImageData);
 
-            
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to apply texture to exported mesh, applying fallback texture. Reason: " + err,
-                "KG_EXPORT",
-                LogType::LOG_WARNING);
+			
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to apply texture to exported mesh, applying fallback texture. Reason: " + err,
+				"KG_EXPORT",
+				LogType::LOG_WARNING);
 
-            Shader* shader = Shader::GetRegistry().GetAllContent().front();
+			Shader* shader = Shader::GetRegistry().GetAllContent().front();
 
-            Texture* fallbackTex{};
-            err = Texture::GetRegistry().GetContent(shader->GetFallbackTextureID(), fallbackTex);
-            if (!err.empty())
-            {
-                KalaGraphicsCore::ForceClose(
-                    "Export mesh error",
-                    "Failed to export mesh because shader '" + to_string(shader->GetID()) 
-                    + "' fallback texture was invalid! Reason: " + err);
-            }
+			Texture* fallbackTex{};
+			err = Texture::GetRegistry().GetContent(shader->GetFallbackTextureID(), fallbackTex);
+			if (!err.empty())
+			{
+				KalaGraphicsCore::ForceClose(
+					"Export mesh error",
+					"Failed to export mesh because shader '" + to_string(shader->GetID()) 
+					+ "' fallback texture was invalid! Reason: " + err);
+			}
 
-            err = KalaHeaders::KalaExportPNG::GetPNGData(
-            {
-                .pixelData = fallbackTex->GetPixelData(),
-                .size = { fallbackTex->GetSize().x, fallbackTex->GetSize().y },
-                .format = scast<KalaHeaders::KalaExportPNG::TexturePixelFormat>(scast<u32>(fallbackTex->GetPixelFormat()))
-            },
-            matData.textureData.pngImageData);
+			err = KalaHeaders::KalaExportPNG::GetPNGData(
+			{
+				.pixelData = fallbackTex->GetPixelData(),
+				.size = { fallbackTex->GetSize().x, fallbackTex->GetSize().y },
+				.format = scast<KalaHeaders::KalaExportPNG::TexturePixelFormat>(scast<u32>(fallbackTex->GetPixelFormat()))
+			},
+			matData.textureData.pngImageData);
 
-            if (!err.empty())
-            {
-                KalaGraphicsCore::ForceClose(
-                    "Export mesh error",
-                    "Failed to export mesh because fallback texture '" + to_string(fallbackTex->GetID()) 
-                    + "' PNG data couldn't be returned! Reason: " + err);
-            }
-        }
+			if (!err.empty())
+			{
+				KalaGraphicsCore::ForceClose(
+					"Export mesh error",
+					"Failed to export mesh because fallback texture '" + to_string(fallbackTex->GetID()) 
+					+ "' PNG data couldn't be returned! Reason: " + err);
+			}
+		}
 
-        exportNodeData.push_back(
-        {
-            .transform = std::move(transform),
-            .meshData = std::move(meshData),
-            .matData = std::move(matData)
-        });
-    }
+		exportNodeData.push_back(
+		{
+			.transform = std::move(transform),
+			.meshData = std::move(meshData),
+			.matData = std::move(matData)
+		});
+	}
 
-    outData = std::move(exportNodeData);
+	outData = std::move(exportNodeData);
 
-    return "";
+	return "";
 }

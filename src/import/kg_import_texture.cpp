@@ -27,272 +27,272 @@ using std::string_view;
 using std::to_string;
 using std::vector;
 using std::filesystem::path;
-    
+	
 static constexpr string_view EXT_PNG = ".png";
 
 static string Init_PNG(
-    vector<u8>&& pixelData,
-    ImportTextureData& outData);
+	vector<u8>&& pixelData,
+	ImportTextureData& outData);
 
 namespace KalaGraphics::Import
 {
-    static KalaGraphicsRegistry<ImportTexture> registry{};
+	static KalaGraphicsRegistry<ImportTexture> registry{};
 
-    KalaGraphicsRegistry<ImportTexture>& ImportTexture::GetRegistry() { return registry; }
+	KalaGraphicsRegistry<ImportTexture>& ImportTexture::GetRegistry() { return registry; }
 
-    ImportTexture* ImportTexture::Initialize(path&& texturePath)
-    {
-        if (!exists(texturePath))
-        {
-            Log::Print(
-                "Failed to import texture '" + texturePath.string() + "' because it was not found!",
-                "KG_IMPORT_TEXTURE",
-                LogType::LOG_WARNING);
+	ImportTexture* ImportTexture::Initialize(path&& texturePath)
+	{
+		if (!exists(texturePath))
+		{
+			Log::Print(
+				"Failed to import texture '" + texturePath.string() + "' because it was not found!",
+				"KG_IMPORT_TEXTURE",
+				LogType::LOG_WARNING);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        if (!is_regular_file(texturePath))
-        {
-            Log::Print(
-                "Failed to import texture '" + texturePath.string() + "' because it is not a regular file!",
-                "KG_IMPORT_TEXTURE",
-                LogType::LOG_WARNING);
+		if (!is_regular_file(texturePath))
+		{
+			Log::Print(
+				"Failed to import texture '" + texturePath.string() + "' because it is not a regular file!",
+				"KG_IMPORT_TEXTURE",
+				LogType::LOG_WARNING);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        string ext = texturePath.extension().string();
-        if (ext != EXT_PNG)
-        {
-            Log::Print(
-                "Failed to import texture '" + texturePath.string() + "' because its extension is not supported!",
-                "KG_IMPORT_TEXTURE",
-                LogType::LOG_WARNING);
+		string ext = texturePath.extension().string();
+		if (ext != EXT_PNG)
+		{
+			Log::Print(
+				"Failed to import texture '" + texturePath.string() + "' because its extension is not supported!",
+				"KG_IMPORT_TEXTURE",
+				LogType::LOG_WARNING);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        vector<u8> imageData{};
-        string errMsg = ReadBinaryDataFromFile(
-            texturePath,
-            imageData);
+		vector<u8> imageData{};
+		string errMsg = ReadBinaryDataFromFile(
+			texturePath,
+			imageData);
 
-        if (!errMsg.empty())
-        {
-            Log::Print(
-                "Failed to import texture '" + texturePath.string() + "'! Reason: " + errMsg,
-                "KG_IMPORT_TEXTURE",
-                LogType::LOG_ERROR,
-                2);
+		if (!errMsg.empty())
+		{
+			Log::Print(
+				"Failed to import texture '" + texturePath.string() + "'! Reason: " + errMsg,
+				"KG_IMPORT_TEXTURE",
+				LogType::LOG_ERROR,
+				2);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        ImportTextureData textureData{};
-        if (ext == EXT_PNG)
-        {
-            errMsg = Init_PNG(
-                std::move(imageData),
-                textureData);
-        }
+		ImportTextureData textureData{};
+		if (ext == EXT_PNG)
+		{
+			errMsg = Init_PNG(
+				std::move(imageData),
+				textureData);
+		}
 
-        if (!errMsg.empty())
-        {
-            Log::Print(
-                "Failed to import texture '" + texturePath.string() + "'! Reason: " + errMsg,
-                "KG_IMPORT_TEXTURE",
-                LogType::LOG_ERROR,
-                2);
+		if (!errMsg.empty())
+		{
+			Log::Print(
+				"Failed to import texture '" + texturePath.string() + "'! Reason: " + errMsg,
+				"KG_IMPORT_TEXTURE",
+				LogType::LOG_ERROR,
+				2);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        u32 newID = KalaGraphicsCore::GetGlobalID() + 1;
-        KalaGraphicsCore::SetGlobalID(newID);
+		u32 newID = KalaGraphicsCore::GetGlobalID() + 1;
+		KalaGraphicsCore::SetGlobalID(newID);
 
-        ImportTexture* texPtr{};
-        string err = registry.AddContent(newID, texPtr);
-        if (!err.empty())
-        {
+		ImportTexture* texPtr{};
+		string err = registry.AddContent(newID, texPtr);
+		if (!err.empty())
+		{
 			KalaGraphicsCore::ForceClose(
 				"KalaGraphics import texture error",
 				"Failed to initialize import texture! Reason: " + err);
-        }
+		}
 
-        texPtr->ID = newID;
-        texPtr->texturePath = std::move(texturePath);
-        texPtr->textureData = std::move(textureData);
+		texPtr->ID = newID;
+		texPtr->texturePath = std::move(texturePath);
+		texPtr->textureData = std::move(textureData);
 
-        Log::Print(
+		Log::Print(
 			"Created new import texture '" + to_string(newID) 
-            + "' from path '" + texPtr->texturePath.string() + "'!",
+			+ "' from path '" + texPtr->texturePath.string() + "'!",
 			"KG_IMPORT_TEXTURE",
 			LogType::LOG_SUCCESS);
 
-        return texPtr;
-    }
+		return texPtr;
+	}
 
-    ImportTexture* ImportTexture::Initialize(vector<u8>&& newValue)
-    {
-        if (newValue.empty())
-        {
-            Log::Print(
-                "Failed to import texture because it was empty!",
-                "KG_IMPORT_TEXTURE",
-                LogType::LOG_WARNING);
+	ImportTexture* ImportTexture::Initialize(vector<u8>&& newValue)
+	{
+		if (newValue.empty())
+		{
+			Log::Print(
+				"Failed to import texture because it was empty!",
+				"KG_IMPORT_TEXTURE",
+				LogType::LOG_WARNING);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        ImportTextureData textureData{};
-        string errMsg = Init_PNG(
-            std::move(newValue),
-            textureData);
+		ImportTextureData textureData{};
+		string errMsg = Init_PNG(
+			std::move(newValue),
+			textureData);
 
-        if (!errMsg.empty())
-        {
-            Log::Print(
-                "Failed to import texture! Reason: " + errMsg,
-                "KG_IMPORT_TEXTURE",
-                LogType::LOG_ERROR,
-                2);
+		if (!errMsg.empty())
+		{
+			Log::Print(
+				"Failed to import texture! Reason: " + errMsg,
+				"KG_IMPORT_TEXTURE",
+				LogType::LOG_ERROR,
+				2);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        u32 newID = KalaGraphicsCore::GetGlobalID() + 1;
-        KalaGraphicsCore::SetGlobalID(newID);
+		u32 newID = KalaGraphicsCore::GetGlobalID() + 1;
+		KalaGraphicsCore::SetGlobalID(newID);
 
-        ImportTexture* texPtr{};
-        string err = registry.AddContent(newID, texPtr);
-        if (!err.empty())
-        {
+		ImportTexture* texPtr{};
+		string err = registry.AddContent(newID, texPtr);
+		if (!err.empty())
+		{
 			KalaGraphicsCore::ForceClose(
 				"KalaGraphics import texture error",
 				"Failed to initialize import texture! Reason: " + err);
-        }
+		}
 
-        texPtr->ID = newID;
-        texPtr->textureData = std::move(textureData);
+		texPtr->ID = newID;
+		texPtr->textureData = std::move(textureData);
 
-        Log::Print(
+		Log::Print(
 			"Created new import texture '" + to_string(newID) + "' from binary data!",
 			"KG_IMPORT_TEXTURE",
 			LogType::LOG_SUCCESS);
 
-        return texPtr;
-    }
+		return texPtr;
+	}
 
-    u32 ImportTexture::GetID() const { return ID; }
+	u32 ImportTexture::GetID() const { return ID; }
 
-    const path& ImportTexture::GetTexturePath() const { return texturePath; }
-    const ImportTextureData& ImportTexture::GetTextureData() const { return textureData; }
+	const path& ImportTexture::GetTexturePath() const { return texturePath; }
+	const ImportTextureData& ImportTexture::GetTextureData() const { return textureData; }
 
-    void ImportTexture::Destroy()
-    {
-        string err = registry.DestroyContent(ID);
-        if (!err.empty())
-        {
-            KalaGraphicsCore::ForceClose(
-                "KalaGraphics import texture error",
-                "Failed to destroy import texture! Reason: " + err);
-        }
-    }
+	void ImportTexture::Destroy()
+	{
+		string err = registry.DestroyContent(ID);
+		if (!err.empty())
+		{
+			KalaGraphicsCore::ForceClose(
+				"KalaGraphics import texture error",
+				"Failed to destroy import texture! Reason: " + err);
+		}
+	}
 
-    ImportTexture::~ImportTexture()
-    {
-        Log::Print(
-            "Destroying import texture data '" + to_string(ID) + "'.",
-            "KG_IMPORT_TEXTURE",
-            LogType::LOG_INFO);
-    }
+	ImportTexture::~ImportTexture()
+	{
+		Log::Print(
+			"Destroying import texture data '" + to_string(ID) + "'.",
+			"KG_IMPORT_TEXTURE",
+			LogType::LOG_INFO);
+	}
 }
 
 string Init_PNG(
-    vector<u8>&& imageData,
-    ImportTextureData& outData)
+	vector<u8>&& imageData,
+	ImportTextureData& outData)
 {
-    u32 width{}, height{};
+	u32 width{}, height{};
 
-    lodepng::State state{};
+	lodepng::State state{};
 
-    //force bit depth to 8
-    state.info_raw.bitdepth = 8;
+	//force bit depth to 8
+	state.info_raw.bitdepth = 8;
 
-    unsigned error = lodepng_inspect(
-        &width,
-        &height,
-        &state,
-        imageData.data(),
-        imageData.size());
-    
-    if (error) return "Failed to inspect PNG! Reason: " + string(lodepng_error_text(error));
+	unsigned error = lodepng_inspect(
+		&width,
+		&height,
+		&state,
+		imageData.data(),
+		imageData.size());
+	
+	if (error) return "Failed to inspect PNG! Reason: " + string(lodepng_error_text(error));
 
-    LodePNGColorType colorType = state.info_png.color.colortype;
-    bool isSRGB = state.info_png.srgb_defined != 0;
+	LodePNGColorType colorType = state.info_png.color.colortype;
+	bool isSRGB = state.info_png.srgb_defined != 0;
 
-    switch (colorType)
-    {
-        default:
-        case LCT_GREY:
-        {
-            state.info_raw.colortype = LCT_GREY;
-            outData.pixelFormat = TexturePixelFormat::BASIC_R8;
+	switch (colorType)
+	{
+		default:
+		case LCT_GREY:
+		{
+			state.info_raw.colortype = LCT_GREY;
+			outData.pixelFormat = TexturePixelFormat::BASIC_R8;
 
-            break;
-        }
-        case LCT_GREY_ALPHA:
-        {
-            state.info_raw.colortype = LCT_GREY_ALPHA;
-            outData.pixelFormat = TexturePixelFormat::BASIC_R8G8;
+			break;
+		}
+		case LCT_GREY_ALPHA:
+		{
+			state.info_raw.colortype = LCT_GREY_ALPHA;
+			outData.pixelFormat = TexturePixelFormat::BASIC_R8G8;
 
-            break;
-        }
-        case LCT_RGB:
-        {
-            state.info_raw.colortype = LCT_RGBA;
-            outData.pixelFormat = isSRGB
-                ? TexturePixelFormat::SRGB_R8G8B8A8
-                : TexturePixelFormat::BASIC_R8G8B8A8;
+			break;
+		}
+		case LCT_RGB:
+		{
+			state.info_raw.colortype = LCT_RGBA;
+			outData.pixelFormat = isSRGB
+				? TexturePixelFormat::SRGB_R8G8B8A8
+				: TexturePixelFormat::BASIC_R8G8B8A8;
 
-            break;
-        }
-        case LCT_RGBA:
-        {
-            state.info_raw.colortype = LCT_RGBA;
-            outData.pixelFormat = isSRGB
-                ? TexturePixelFormat::SRGB_R8G8B8A8
-                : TexturePixelFormat::BASIC_R8G8B8A8;
+			break;
+		}
+		case LCT_RGBA:
+		{
+			state.info_raw.colortype = LCT_RGBA;
+			outData.pixelFormat = isSRGB
+				? TexturePixelFormat::SRGB_R8G8B8A8
+				: TexturePixelFormat::BASIC_R8G8B8A8;
 
-            break;
-        }
-        case LCT_PALETTE:
-        {
-            state.info_raw.colortype = LCT_RGBA;
+			break;
+		}
+		case LCT_PALETTE:
+		{
+			state.info_raw.colortype = LCT_RGBA;
 
-            outData.pixelFormat = isSRGB
-                ? TexturePixelFormat::SRGB_R8G8B8A8
-                : TexturePixelFormat::BASIC_R8G8B8A8;
+			outData.pixelFormat = isSRGB
+				? TexturePixelFormat::SRGB_R8G8B8A8
+				: TexturePixelFormat::BASIC_R8G8B8A8;
 
-            break;
-        }
-    }
+			break;
+		}
+	}
 
-    error = lodepng::decode(
-        outData.pixelData,
-        width,
-        height,
-        state,
-        imageData);
+	error = lodepng::decode(
+		outData.pixelData,
+		width,
+		height,
+		state,
+		imageData);
 
-    if (error) return "Failed to decode PNG! Reason: " + string(lodepng_error_text(error));
+	if (error) return "Failed to decode PNG! Reason: " + string(lodepng_error_text(error));
 
-    outData.size = 
-    {
-        scast<f32>(width),
-        scast<f32>(height)
-    };
+	outData.size = 
+	{
+		scast<f32>(width),
+		scast<f32>(height)
+	};
 
-    return "";
+	return "";
 }
